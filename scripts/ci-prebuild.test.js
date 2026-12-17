@@ -162,12 +162,23 @@ test("validate accepts a host name for *_IP variables", () => {
   assert.deepStrictEqual(errors, []);
 });
 
-for (const bad of ["a'b", 'a"b', "a`b", "a<b", "a>b", "a\nb", "a\rb", "a\\b"]) {
+for (const bad of ["a'b", 'a"b', "a`b", "a<b", "a>b", "a\nb", "a\rb", "a\\b", "a$b"]) {
   test(`validate rejects illegal character in ${JSON.stringify(bad)}`, () => {
     const errors = validate(buildContext(validEnv({ SITE_KEY: bad })));
     assert.deepStrictEqual(errors, ["SITE_KEY: contains an illegal character"]);
   });
 }
+
+test("validate rejects a template-literal expression in IDENTITY_API_BASE", () => {
+  const errors = validate(
+    buildContext(
+      validEnv({ IDENTITY_API_BASE: "https://x.org/${alert(document.cookie)}" }),
+    ),
+  );
+  assert.deepStrictEqual(errors, [
+    "IDENTITY_API_BASE: contains an illegal character",
+  ]);
+});
 
 test("validate rejects a non-boolean ENABLE_CAPTCHA", () => {
   const errors = validate(buildContext(validEnv({ ENABLE_CAPTCHA: "yes" })));

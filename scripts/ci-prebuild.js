@@ -65,7 +65,7 @@ const URL_VARS = Object.keys(ALLOWED_VARS).filter(
 );
 const HOST_VARS = Object.keys(ALLOWED_VARS).filter((name) => /_IP$/.test(name));
 const BOOLEAN_VARS = ['ENABLE_CAPTCHA', 'CONSENT_ENABLED'];
-const ILLEGAL_CHARACTERS = /['"`<>\\\r\n]/;
+const ILLEGAL_CHARACTERS = /['"`<>\\\r\n$]/;
 const HOST_PATTERN = /^[A-Za-z0-9.-]+(:[0-9]{1,5})?$/;
 
 function buildContext(env) {
