@@ -24,6 +24,7 @@ import { Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
+import { AccessLogService } from 'Common-UI/src/consent/public-api';
 import { SessionStorageService } from 'Common-UI/src/registrar/services/session-storage.service';
 import { HttpServiceService } from 'src/app/app-modules/core/services/http-service.service';
 import {
@@ -201,5 +202,24 @@ describe('GeneralCaseSheetComponent', () => {
     expect(print).toHaveBeenCalled();
     expect(location.back).toHaveBeenCalled();
     expect(scroll).toHaveBeenCalledWith(0, 0);
+  });
+
+  it('logs the view once the case sheet loads, and each print', () => {
+    const { component } = setup({ printablePage: 'current' });
+    const record = spyOn(TestBed.inject(AccessLogService), 'record');
+    component.serviceType = 'TM';
+    doctorService.getTMCasesheetData.and.returnValue(of({ statusCode: 500 }));
+    component.ngOnInit();
+    window.dispatchEvent(new Event('beforeprint'));
+    expect(record).not.toHaveBeenCalled();
+    doctorService.getTMCasesheetData.and.returnValue(
+      of({ statusCode: 200, data: { a: 1 } }),
+    );
+    component.ngOnInit();
+    expect(record).toHaveBeenCalledOnceWith('VIEW', 'CASE_SHEET', 33);
+    // What window.print() and Ctrl+P both fire.
+    window.dispatchEvent(new Event('beforeprint'));
+    expect(record.calls.count()).toBe(2);
+    expect(record).toHaveBeenCalledWith('PRINT', 'CASE_SHEET', 33);
   });
 });

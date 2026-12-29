@@ -11,6 +11,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { AccessLogService } from 'Common-UI/src/consent/public-api';
 import { SessionStorageService } from 'Common-UI/src/registrar/services/session-storage.service';
 import { WorkareaComponent } from './workarea.component';
 import {
@@ -979,11 +980,14 @@ describe('WorkareaComponent', () => {
         });
 
         it('should save, alert success and go to nurse worklist', () => {
+          component.beneficiaryRegID = '1001';
+          const record = spyOn(TestBed.inject(AccessLogService), 'record');
           nurse[post].and.returnValue(of({ statusCode: 200, data: {} }));
           (component as any)[submit](form);
           expect(nurse[post]).toHaveBeenCalledWith(...args());
           expect(confirmation.alert).toHaveBeenCalledWith('Saved', 'success');
           expect(component.navigateToNurseWorklist).toHaveBeenCalled();
+          expect(record).toHaveBeenCalledOnceWith('EDIT', 'PATIENT_WORKAREA', '1001');
         });
 
         it('should alert the server message and re-enable submit on failure', () => {
@@ -1156,10 +1160,12 @@ describe('WorkareaComponent', () => {
         });
 
         it('doctor success should link care context by tests and go to worklist', () => {
+          const record = spyOn(TestBed.inject(AccessLogService), 'record');
           doctor[post].and.returnValue(of({ statusCode: 200, data: {} }));
           (component as any)[submit]();
           expect(component.linkCareContextBasedOnTestsPrescribed).toHaveBeenCalled();
           expect(router.navigate).toHaveBeenCalledWith(['/nurse-doctor/doctor-worklist']);
+          expect(record).toHaveBeenCalledOnceWith('EDIT', 'PATIENT_WORKAREA', '1001');
         });
 
         it('specialist success should link care context for specialist', () => {

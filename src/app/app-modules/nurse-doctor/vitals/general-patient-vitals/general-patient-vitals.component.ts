@@ -20,7 +20,15 @@
  * along with this program.  If not, see https://www.gnu.org/licenses/.
  */
 
-import { Component, OnInit, Input, OnChanges, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  OnChanges,
+  OnDestroy,
+  inject,
+} from '@angular/core';
+import { AccessLogService } from 'Common-UI/src/consent/public-api';
 import { FormGroup } from '@angular/forms';
 import { ConfirmationService } from '../../../core/services/confirmation.service';
 import { BeneficiaryDetailsService } from '../../../core/services/beneficiary-details.service';
@@ -45,6 +53,7 @@ import { SessionStorageService } from 'Common-UI/src/registrar/services/session-
 export class GeneralPatientVitalsComponent
   implements OnInit, OnChanges, OnDestroy
 {
+  private readonly accessLog = inject(AccessLogService);
   @Input()
   patientVitalsForm!: FormGroup;
 
@@ -369,6 +378,11 @@ export class GeneralPatientVitalsComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.accessLog.record(
+                'EDIT',
+                'VITALS',
+                this.sessionstorage.getItem('beneficiaryRegID'),
+              );
               this.idrsscore.rbsTestResultsInVitals(
                 this.patientVitalsForm.controls['rbsTestResult'].value,
               );

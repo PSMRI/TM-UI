@@ -29,7 +29,9 @@ import {
   ViewEncapsulation,
   ViewChild,
   DoCheck,
+  inject,
 } from '@angular/core';
+import { AccessLogService } from 'Common-UI/src/consent/public-api';
 import {
   FormBuilder,
   FormGroup,
@@ -85,6 +87,7 @@ interface prescribe {
 export class QuickConsultComponent
   implements OnInit, OnDestroy, OnChanges, DoCheck
 {
+  private readonly accessLog = inject(AccessLogService);
   utils = new QuickConsultUtils(this.fb, this.sessionstorage);
 
   @ViewChild('prescriptionForm')
@@ -1003,6 +1006,11 @@ export class QuickConsultComponent
   deleteMedicineBackend(index: any, id: any) {
     this.doctorService.deleteMedicine(id).subscribe((res: any) => {
       if (res.statusCode === 200) {
+        this.accessLog.record(
+          'EDIT',
+          'PATIENT_WORKAREA',
+          this.sessionstorage.getItem('beneficiaryRegID'),
+        );
         this.deleteMedicineUI(index);
       }
     });

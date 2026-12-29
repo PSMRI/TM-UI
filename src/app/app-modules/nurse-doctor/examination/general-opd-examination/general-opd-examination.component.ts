@@ -27,7 +27,9 @@ import {
   OnChanges,
   OnDestroy,
   DoCheck,
+  inject,
 } from '@angular/core';
+import { AccessLogService } from 'Common-UI/src/consent/public-api';
 import { FormGroup } from '@angular/forms';
 import { ConfirmationService } from '../../../core/services/confirmation.service';
 import { DoctorService } from '../../shared/services';
@@ -43,6 +45,7 @@ import { SessionStorageService } from 'Common-UI/src/registrar/services/session-
 export class GeneralOpdExaminationComponent
   implements OnInit, OnChanges, OnDestroy, DoCheck
 {
+  private readonly accessLog = inject(AccessLogService);
   @Input()
   visitCategory!: string;
 
@@ -188,6 +191,11 @@ export class GeneralOpdExaminationComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.accessLog.record(
+                'EDIT',
+                'EXAMINATION',
+                this.sessionstorage.getItem('beneficiaryRegID'),
+              );
               this.confirmationService.alert(
                 this.current_language_set.alerts.info.examUpdated,
                 'success',

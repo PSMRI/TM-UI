@@ -20,7 +20,16 @@
  * along with this program.  If not, see https://www.gnu.org/licenses/.
  */
 
-import { Component, OnInit, Input, OnDestroy, DoCheck } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  OnDestroy,
+  DoCheck,
+  HostListener,
+  inject,
+} from '@angular/core';
+import { AccessLogService } from 'Common-UI/src/consent/public-api';
 import { DoctorService } from '../../shared/services/doctor.service';
 import { Location } from '@angular/common';
 import { PrintPageSelectComponent } from '../../print-page-select/print-page-select.component';
@@ -36,6 +45,7 @@ import { SessionStorageService } from 'Common-UI/src/registrar/services/session-
   styleUrls: ['./general-case-sheet.component.css'],
 })
 export class GeneralCaseSheetComponent implements OnInit, OnDestroy, DoCheck {
+  private readonly accessLog = inject(AccessLogService);
   @Input()
   previous: any;
 
@@ -131,7 +141,11 @@ export class GeneralCaseSheetComponent implements OnInit, OnDestroy, DoCheck {
   casesheetSubs: any;
   hideSelectQC = false;
 
+  /** The patient whose case sheet is open, for the data-access log. */
+  private caseSheetRegId: any;
+
   getCasesheetData(caseSheetRequest: any) {
+    this.caseSheetRegId = caseSheetRequest.beneficiaryRegID;
     if (this.serviceType === 'TM') {
       this.getTMCasesheetData(caseSheetRequest);
     }
@@ -145,6 +159,7 @@ export class GeneralCaseSheetComponent implements OnInit, OnDestroy, DoCheck {
       .subscribe((res: any) => {
         if (res && res.statusCode === 200 && res.data) {
           this.caseSheetData = res.data;
+          this.accessLog.record('VIEW', 'CASE_SHEET', this.caseSheetRegId);
           console.log(
             'caseSheetData',
             JSON.stringify(this.caseSheetData, null, 4),
@@ -158,6 +173,7 @@ export class GeneralCaseSheetComponent implements OnInit, OnDestroy, DoCheck {
       .subscribe((res: any) => {
         if (res && res.statusCode === 200 && res.data) {
           this.caseSheetData = res.data;
+          this.accessLog.record('VIEW', 'CASE_SHEET', this.caseSheetRegId);
           console.log(
             'caseSheetData',
             JSON.stringify(this.caseSheetData, null, 4),
@@ -204,6 +220,14 @@ export class GeneralCaseSheetComponent implements OnInit, OnDestroy, DoCheck {
           result.caseSheetCovidVaccinationDetails;
       }
     });
+  }
+
+  /** Fires for the print button and for Ctrl+P alike. */
+  @HostListener('window:beforeprint')
+  logPrint() {
+    if (this.caseSheetData) {
+      this.accessLog.record('PRINT', 'CASE_SHEET', this.caseSheetRegId);
+    }
   }
 
   downloadCasesheet() {

@@ -28,7 +28,9 @@ import {
   DoCheck,
   OnDestroy,
   AfterViewChecked,
+  inject,
 } from '@angular/core';
+import { AccessLogService } from 'Common-UI/src/consent/public-api';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FormGroup, FormBuilder, FormArray } from '@angular/forms';
 
@@ -74,6 +76,7 @@ export class WorkareaComponent
     OnDestroy,
     AfterViewChecked
 {
+  private readonly accessLog = inject(AccessLogService);
   @ViewChild('sidenav')
   sidenav: any;
 
@@ -1010,6 +1013,11 @@ export class WorkareaComponent
       this.submitNurseCovidVisitDetails(medicalForm);
   }
 
+  /** Data-access log: the visit was saved. */
+  private recordEdit() {
+    this.accessLog.record('EDIT', 'PATIENT_WORKAREA', this.beneficiaryRegID);
+  }
+
   removeBeneficiaryDataForNurseVisit() {
     this.sessionstorage.removeItem('beneficiaryGender');
     this.sessionstorage.removeItem('beneficiaryRegID');
@@ -1078,6 +1086,7 @@ export class WorkareaComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.recordEdit();
               const idrsFormDetails = <FormGroup>(
                 this.patientMedicalForm.controls['idrsScreeningForm']
               );
@@ -1165,6 +1174,7 @@ export class WorkareaComponent
           .subscribe(
             (res: any) => {
               if (res.statusCode === 200 && res.data !== null) {
+                this.recordEdit();
                 this.patientMedicalForm.reset();
                 if (this.isSpecialist) {
                   this.getHealthIDDetails(res.data.response);
@@ -1194,6 +1204,7 @@ export class WorkareaComponent
           .subscribe(
             (res: any) => {
               if (res.statusCode === 200 && res.data !== null) {
+                this.recordEdit();
                 const idrsFormDetails = <FormGroup>(
                   this.patientMedicalForm.controls['idrsScreeningForm']
                 );
@@ -1266,6 +1277,7 @@ export class WorkareaComponent
           .subscribe(
             (res: any) => {
               if (res.statusCode === 200 && res.data !== null) {
+                this.recordEdit();
                 if (this.isSpecialist) {
                   if (
                     this.testsPrescribed !== undefined &&
@@ -1340,6 +1352,7 @@ export class WorkareaComponent
               .subscribe(
                 (res: any) => {
                   if (res.statusCode === 200 && res.data !== null) {
+                    this.recordEdit();
                     this.confirmationService.alert(
                       this.current_language_set.alerts.info
                         .datafillSuccessfully,
@@ -1438,6 +1451,7 @@ export class WorkareaComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.recordEdit();
               if (this.isSpecialist) {
                 this.getHealthIDDetails(
                   this.current_language_set.alerts.info.datafillSuccessfully,
@@ -2548,6 +2562,7 @@ export class WorkareaComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.recordEdit();
               this.confirmationService.alert(
                 this.current_language_set.alerts.info.datafillSuccessfully,
                 'success',
@@ -2783,6 +2798,7 @@ export class WorkareaComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.recordEdit();
               this.patientMedicalForm.reset();
               if (this.isSpecialist) {
                 if (
@@ -2846,6 +2862,7 @@ export class WorkareaComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.recordEdit();
               if (this.isSpecialist) {
                 if (
                   patientQuickConsultDetails &&
@@ -2969,6 +2986,7 @@ export class WorkareaComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.recordEdit();
               this.confirmationService.alert(
                 this.current_language_set.alerts.info.datafillSuccessfully,
                 'success',
@@ -3012,6 +3030,7 @@ export class WorkareaComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.recordEdit();
               if (this.isSpecialist) {
                 this.linkCareContextBasedOnSpecialistScheduled();
               } else {
@@ -3047,6 +3066,7 @@ export class WorkareaComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.recordEdit();
               this.confirmationService.alert(
                 this.current_language_set.alerts.info.datafillSuccessfully,
                 'success',
@@ -3080,6 +3100,7 @@ export class WorkareaComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.recordEdit();
               this.confirmationService.alert(
                 this.current_language_set.alerts.info.datafillSuccessfully,
                 'success',
@@ -3113,6 +3134,7 @@ export class WorkareaComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.recordEdit();
               this.confirmationService.alert(
                 this.current_language_set.alerts.info.datafillSuccessfully,
                 'success',
@@ -3160,6 +3182,7 @@ export class WorkareaComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.recordEdit();
               if (this.isSpecialist) {
                 if (this.isSpecialist) {
                   this.linkCareContextBasedOnSpecialistScheduled();
@@ -3222,6 +3245,7 @@ export class WorkareaComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.recordEdit();
               if (this.isSpecialist) {
                 this.linkCareContextBasedOnSpecialistScheduled();
               } else {
@@ -3258,6 +3282,7 @@ export class WorkareaComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.recordEdit();
               this.confirmationService.alert(
                 this.current_language_set.alerts.info.datafillSuccessfully,
                 'success',
@@ -3292,6 +3317,7 @@ export class WorkareaComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.recordEdit();
               this.confirmationService.alert(
                 this.current_language_set.alerts.info.datafillSuccessfully,
                 'success',
@@ -3452,6 +3478,7 @@ export class WorkareaComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.recordEdit();
               if (this.isSpecialist) {
                 this.linkCareContextBasedOnSpecialistScheduled();
               } else {
@@ -3497,6 +3524,7 @@ export class WorkareaComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.recordEdit();
               if (this.isSpecialist) {
                 this.linkCareContextBasedOnSpecialistScheduled();
               } else {

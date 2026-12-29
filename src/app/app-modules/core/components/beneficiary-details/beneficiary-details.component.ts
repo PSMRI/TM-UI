@@ -20,7 +20,18 @@
  * along with this program.  If not, see https://www.gnu.org/licenses/.
  */
 
-import { Component, OnInit, DoCheck, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  DoCheck,
+  OnDestroy,
+  inject,
+  Input,
+} from '@angular/core';
+import {
+  AccessLogService,
+  AccessScreen,
+} from 'Common-UI/src/consent/public-api';
 import { ActivatedRoute } from '@angular/router';
 import { BeneficiaryDetailsService } from '../../services/beneficiary-details.service';
 import { HttpServiceService } from '../../services/http-service.service';
@@ -35,6 +46,9 @@ import { SessionStorageService } from 'Common-UI/src/registrar/services/session-
   styleUrls: ['./beneficiary-details.component.css'],
 })
 export class BeneficiaryDetailsComponent implements OnInit, DoCheck, OnDestroy {
+  private readonly accessLog = inject(AccessLogService);
+  /** Screen this header is on, for the data-access log. */
+  @Input() accessScreen: AccessScreen = 'PATIENT_WORKAREA';
   beneficiary: any;
   /** For the Consent button (AMM-2522). */
   consentRegId: any = null;
@@ -60,6 +74,12 @@ export class BeneficiaryDetailsComponent implements OnInit, DoCheck, OnDestroy {
     this.today = new Date();
     this.route.params.subscribe((param) => {
       this.consentRegId = param['beneficiaryRegID'];
+      // From the route: beneficiaryDetails$ first replays the patient opened before.
+      this.accessLog.record(
+        'VIEW',
+        this.accessScreen,
+        param['beneficiaryRegID'],
+      );
       this.beneficiaryDetailsService.getBeneficiaryDetails(
         param['beneficiaryRegID'],
         benFlowID,

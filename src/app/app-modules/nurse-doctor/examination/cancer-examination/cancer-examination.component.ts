@@ -27,7 +27,9 @@ import {
   OnChanges,
   DoCheck,
   OnDestroy,
+  inject,
 } from '@angular/core';
+import { AccessLogService } from 'Common-UI/src/consent/public-api';
 import { FormGroup, FormArray } from '@angular/forms';
 
 import { DoctorService } from '../../shared/services/doctor.service';
@@ -47,6 +49,7 @@ import { SessionStorageService } from 'Common-UI/src/registrar/services/session-
 export class CancerExaminationComponent
   implements OnInit, OnChanges, DoCheck, OnDestroy
 {
+  private readonly accessLog = inject(AccessLogService);
   @Input()
   cancerForm!: FormGroup;
 
@@ -171,6 +174,11 @@ export class CancerExaminationComponent
       .subscribe(
         (res: any) => {
           if (res.statusCode === 200 && res.data !== null) {
+            this.accessLog.record(
+              'EDIT',
+              'EXAMINATION',
+              this.sessionstorage.getItem('beneficiaryRegID'),
+            );
             setTimeout(
               () =>
                 this.confirmationService.alert(res.data.response, 'success'),

@@ -28,7 +28,9 @@ import {
   OnDestroy,
   ViewEncapsulation,
   DoCheck,
+  inject,
 } from '@angular/core';
+import { AccessLogService } from 'Common-UI/src/consent/public-api';
 import {
   FormBuilder,
   FormGroup,
@@ -73,6 +75,7 @@ interface prescribe {
   encapsulation: ViewEncapsulation.None,
 })
 export class PrescriptionComponent implements OnInit, OnDestroy, DoCheck {
+  private readonly accessLog = inject(AccessLogService);
   generalUtils = new GeneralUtils(this.fb, this.sessionstorage);
   @ViewChild('prescriptionForm')
   prescriptionForm!: NgForm;
@@ -431,6 +434,11 @@ export class PrescriptionComponent implements OnInit, OnDestroy, DoCheck {
   deleteMedicineBackend(index: any, id: any) {
     this.doctorService.deleteMedicine(id).subscribe((res: any) => {
       if (res.statusCode === 200) {
+        this.accessLog.record(
+          'EDIT',
+          'PATIENT_WORKAREA',
+          this.sessionstorage.getItem('beneficiaryRegID'),
+        );
         this.deleteMedicineUI(index);
       }
     });

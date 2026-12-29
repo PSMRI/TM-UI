@@ -1,3 +1,4 @@
+import { CONSENT_PATHS } from 'Common-UI/src/consent/core/consent-api.paths';
 import { Injectable } from '@angular/core';
 import {
   HttpInterceptor,
@@ -56,6 +57,12 @@ export class HttpInterceptorService implements HttpInterceptor {
   ): Observable<HttpEvent<any>> {
     // Add authorization header
     const modifiedReq = this.addAuthorizationHeader(req);
+
+    // Data-access log: background calls. They never show the spinner or an error,
+    // log the user out, or count as the user working.
+    if (req.url?.endsWith(CONSENT_PATHS.accessLogs)) {
+      return next.handle(modifiedReq);
+    }
 
     // Show spinner unless URL is in exclusion list
     const shouldShowSpinner = !this.isExcludedUrl(req.url);
