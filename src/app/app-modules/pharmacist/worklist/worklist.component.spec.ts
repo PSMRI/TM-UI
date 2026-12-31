@@ -42,6 +42,7 @@ import { InventoryService } from '../../core/services/inventory.service';
 import { RegistrarService } from '../../registrar/shared/services/registrar.service';
 import { SessionStorageService } from 'Common-UI/src/registrar/services/session-storage.service';
 import { PharmacistService } from '../shared/services/pharmacist.service';
+import { AccessLogService } from 'Common-UI/src/consent/public-api';
 import { WorklistComponent } from './worklist.component';
 
 describe('Pharmacist WorklistComponent', () => {
@@ -214,6 +215,21 @@ describe('Pharmacist WorklistComponent', () => {
       );
       expect(inventory.moveToInventory).not.toHaveBeenCalled();
     }));
+
+    it('logs the patient only when Inventory opens', () => {
+      const accessLog = TestBed.inject(AccessLogService);
+      const record = spyOn(accessLog, 'record');
+      const flush = spyOn(accessLog, 'flush');
+      registrar.getHealthIdDetails.and.returnValue(of({ statusCode: 5000 }));
+      confirm.confirm.and.returnValue(of(true));
+      inventory.moveToInventory.and.returnValue(false);
+      component.loadPharmaPage(ben);
+      expect(record).not.toHaveBeenCalled();
+      inventory.moveToInventory.and.returnValue(true);
+      component.loadPharmaPage(ben);
+      expect(record).toHaveBeenCalledOnceWith('VIEW', 'PHARMACIST_WORKLIST', 1);
+      expect(flush).toHaveBeenCalledTimes(1);
+    });
 
     it('alerts on error', fakeAsync(() => {
       registrar.getHealthIdDetails.and.returnValue(throwingObs());

@@ -21,7 +21,8 @@
  */
 
 import { DataManipulation } from './LabSubmissionDataManipulation';
-import { Component, OnInit, ViewChild, DoCheck } from '@angular/core';
+import { Component, OnInit, ViewChild, DoCheck, inject } from '@angular/core';
+import { AccessLogService } from 'Common-UI/src/consent/public-api';
 import { Router } from '@angular/router';
 import { FormArray, FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { ConfirmationService } from '../../core/services/confirmation.service';
@@ -48,6 +49,7 @@ import { SessionStorageService } from 'Common-UI/src/registrar/services/session-
 export class WorkareaComponent
   implements OnInit, DoCheck, CanComponentDeactivate
 {
+  private readonly accessLog = inject(AccessLogService);
   @ViewChild('sidenav')
   sidenav: any;
 
@@ -961,6 +963,11 @@ export class WorkareaComponent
             this.labService.saveLabWork(techForm).subscribe((response: any) => {
               console.log(response, 'responseddd');
               if (response && response.statusCode === 200) {
+                this.accessLog.record(
+                  'EDIT',
+                  'LAB_WORKAREA',
+                  techForm['beneficiaryRegID'],
+                );
                 this.confirmationService.alert(
                   response.data.response,
                   'success',

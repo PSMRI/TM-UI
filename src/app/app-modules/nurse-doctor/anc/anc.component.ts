@@ -27,7 +27,9 @@ import {
   OnChanges,
   OnDestroy,
   DoCheck,
+  inject,
 } from '@angular/core';
+import { AccessLogService } from 'Common-UI/src/consent/public-api';
 import { FormGroup } from '@angular/forms';
 import { DoctorService } from '../shared/services';
 import { ConfirmationService } from '../../core/services/confirmation.service';
@@ -42,6 +44,7 @@ import { SessionStorageService } from 'Common-UI/src/registrar/services/session-
   styleUrls: ['./anc.component.css'],
 })
 export class AncComponent implements OnInit, OnChanges, OnDestroy, DoCheck {
+  private readonly accessLog = inject(AccessLogService);
   @Input()
   patientANCForm!: FormGroup;
 
@@ -179,6 +182,11 @@ export class AncComponent implements OnInit, OnChanges, OnDestroy, DoCheck {
       .subscribe(
         (res: any) => {
           if (res.statusCode === 200 && res.data !== null) {
+            this.accessLog.record(
+              'EDIT',
+              'ANC',
+              this.sessionstorage.getItem('beneficiaryRegID'),
+            );
             this.getHRPDetails();
             this.confirmationService.alert(res.data.response, 'success');
             this.patientANCForm.markAsPristine();

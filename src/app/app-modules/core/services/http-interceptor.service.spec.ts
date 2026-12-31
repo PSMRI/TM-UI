@@ -322,4 +322,32 @@ describe('HttpInterceptorService', () => {
       }));
     });
   });
+
+  describe('data-access log calls', () => {
+    const request = () =>
+      new HttpRequest(
+        'POST',
+        'http://api/consent-api/consent/v1/access-logs',
+        {},
+      );
+
+    it('send the login but no spinner, and do not extend the session', () => {
+      sessionStorage.setItem('key', 'test-auth-key');
+      run(request(), okHandler({ statusCode: 200, data: [] }));
+      expect(handledReq.headers.get('Authorization')).toBe('test-auth-key');
+      expect(spinner.setLoading).not.toHaveBeenCalled();
+      expect((interceptor as any).sessionTimeoutRef).toBeFalsy();
+    });
+
+    [0, 401, 403, 500].forEach((status) => {
+      it(`fail silently on ${status}`, () => {
+        const err = run(request(), errorHandler(status));
+        expect(err.status).toBe(status);
+        expect(confirmation.alert).not.toHaveBeenCalled();
+        expect(matDialog.closeAll).not.toHaveBeenCalled();
+        expect(router.navigate).not.toHaveBeenCalled();
+        expect(storage.clear).not.toHaveBeenCalled();
+      });
+    });
+  });
 });

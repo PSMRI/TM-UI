@@ -27,7 +27,9 @@ import {
   OnChanges,
   OnDestroy,
   DoCheck,
+  inject,
 } from '@angular/core';
+import { AccessLogService } from 'Common-UI/src/consent/public-api';
 import { Router } from '@angular/router';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ConfirmationService } from '../../core/services/confirmation.service';
@@ -88,6 +90,7 @@ import { SessionStorageService } from 'Common-UI/src/registrar/services/session-
 export class NcdScreeningComponent
   implements OnInit, OnChanges, OnDestroy, DoCheck
 {
+  private readonly accessLog = inject(AccessLogService);
   @Input()
   patientMedicalForm!: FormGroup;
 
@@ -374,6 +377,11 @@ export class NcdScreeningComponent
         .subscribe(
           (res: any) => {
             if (res.statusCode === 200 && res.data !== null) {
+              this.accessLog.record(
+                'EDIT',
+                'NCD_SCREENING',
+                this.sessionstorage.getItem('beneficiaryRegID'),
+              );
               this.NCDScreeningForm.markAsPristine();
               this.confirmationService.alert(res.data.response, 'success');
               this.router.navigate(['/nurse-doctor/nurse-worklist']);

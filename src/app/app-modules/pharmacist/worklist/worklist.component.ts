@@ -26,7 +26,9 @@ import {
   OnDestroy,
   ViewChild,
   DoCheck,
+  inject,
 } from '@angular/core';
+import { AccessLogService } from 'Common-UI/src/consent/public-api';
 import { BeneficiaryDetailsService } from '../../core/services/beneficiary-details.service';
 import { ConfirmationService } from '../../core/services/confirmation.service';
 import { PharmacistService } from '../shared/services/pharmacist.service';
@@ -46,6 +48,7 @@ import { SessionStorageService } from 'Common-UI/src/registrar/services/session-
   styleUrls: ['./worklist.component.css'],
 })
 export class WorklistComponent implements OnInit, OnDestroy, DoCheck {
+  private readonly accessLog = inject(AccessLogService);
   rowsPerPage = 5;
   activePage = 1;
   pagedList = [];
@@ -295,7 +298,7 @@ export class WorklistComponent implements OnInit, OnDestroy, DoCheck {
       )
       .subscribe((result) => {
         if (result) {
-          this.inventoryService.moveToInventory(
+          const opened = this.inventoryService.moveToInventory(
             beneficiary.beneficiaryID,
             beneficiary.visitCode,
             beneficiary.benFlowID,
@@ -305,6 +308,15 @@ export class WorklistComponent implements OnInit, OnDestroy, DoCheck {
             beneficiary.beneficiaryRegID,
             this.healthIDValue,
           );
+          if (opened) {
+            this.accessLog.record(
+              'VIEW',
+              'PHARMACIST_WORKLIST',
+              beneficiary.beneficiaryRegID,
+            );
+            // The page is leaving for Inventory: send now; what is cut off is sent next time.
+            this.accessLog.flush();
+          }
         }
       });
   }

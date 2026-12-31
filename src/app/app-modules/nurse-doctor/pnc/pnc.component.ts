@@ -27,7 +27,9 @@ import {
   DoCheck,
   OnChanges,
   OnDestroy,
+  inject,
 } from '@angular/core';
+import { AccessLogService } from 'Common-UI/src/consent/public-api';
 import { FormGroup } from '@angular/forms';
 import { BeneficiaryDetailsService } from '../../core/services/beneficiary-details.service';
 import { ConfirmationService } from '../../core/services/confirmation.service';
@@ -42,6 +44,7 @@ import { SessionStorageService } from 'Common-UI/src/registrar/services/session-
   styleUrls: ['./pnc.component.css'],
 })
 export class PncComponent implements OnInit, DoCheck, OnChanges, OnDestroy {
+  private readonly accessLog = inject(AccessLogService);
   @Input()
   patientPNCForm!: FormGroup;
 
@@ -197,6 +200,11 @@ export class PncComponent implements OnInit, DoCheck, OnChanges, OnDestroy {
     this.doctorService.updatePNCDetails(patientPNCForm, temp).subscribe(
       (res: any) => {
         if (res.statusCode === 200 && res.data !== null) {
+          this.accessLog.record(
+            'EDIT',
+            'PNC',
+            this.sessionstorage.getItem('beneficiaryRegID'),
+          );
           this.confirmationService.alert(res.data.response, 'success');
           this.patientPNCForm.markAsPristine();
         } else {
